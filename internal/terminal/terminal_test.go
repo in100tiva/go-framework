@@ -12,6 +12,8 @@ func TestElapsedShowsTheTwoLargestUnitsFromAMinute(t *testing.T) {
 		999 * time.Millisecond:                                 "999.0ms",
 		1250 * time.Millisecond:                                "1.25s",
 		59*time.Second + 990*time.Millisecond:                  "59.99s",
+		999960 * time.Microsecond:                              "1.00s",
+		59*time.Second + 996*time.Millisecond:                  "1m",
 		time.Minute:                                            "1m",
 		time.Minute + 5*time.Second + 900*time.Millisecond:     "1m 5s",
 		3*time.Minute + 400*time.Millisecond:                   "3m",

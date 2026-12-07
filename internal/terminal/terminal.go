@@ -132,12 +132,15 @@ func Bold(text string, colors Colors) string {
 // minute up as its two largest units, leaving out a second unit of zero:
 // 1m 5s, 3m, 2h 15m, or 4d 6h.
 func Elapsed(d time.Duration) string {
-	switch {
-	case d < time.Second:
-		return fmt.Sprintf("%.1fms", float64(d.Microseconds())/1000)
-	case d < time.Minute:
-		return fmt.Sprintf("%.2fs", d.Seconds())
+	// Compare after rounding, so 999.96ms doesn't show as 1000.0ms or 59.996s
+	// as 60.00s.
+	if rounded := d.Round(100 * time.Microsecond); rounded < time.Second {
+		return fmt.Sprintf("%.1fms", float64(rounded.Microseconds())/1000)
 	}
+	if rounded := d.Round(10 * time.Millisecond); rounded < time.Minute {
+		return fmt.Sprintf("%.2fs", rounded.Seconds())
+	}
+	d = max(d, time.Minute)
 
 	units := []struct {
 		size time.Duration
